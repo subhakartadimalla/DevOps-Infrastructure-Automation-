@@ -79,7 +79,12 @@ const AdminDashboard = () => {
   useEffect(() => {
     const fetchPosts = async () => {
       try {
-        const response = await axios.get(`${API_URL}/posts`);
+        const response = await axios.get(`${API_URL}/posts`, {
+          headers: { 
+            Authorization: `Bearer ${user?.token}`,
+            'x-admin-request': 'true'
+          }
+        });
         
         // Handle different response formats
         if (Array.isArray(response.data)) {
@@ -110,7 +115,7 @@ const AdminDashboard = () => {
     if (activeTab === 'posts') {
       fetchPosts();
     }
-  }, [toast, activeTab]);
+  }, [toast, activeTab, user?.token]);
 
   // Delete a user
   const handleDeleteUser = async (userId: string) => {
@@ -139,7 +144,7 @@ const AdminDashboard = () => {
   // Promote user to admin
   const handlePromoteUser = async (userId: string) => {
     try {
-      await axios.put(`${API_URL}/users/${userId}/promote`, {}, {
+      await axios.put(`${API_URL}/users/${userId}/make-admin`, {}, {
         headers: { Authorization: `Bearer ${user?.token}` }
       });
       
