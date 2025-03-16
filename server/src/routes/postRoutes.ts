@@ -1,18 +1,32 @@
-import { Router, RequestHandler } from 'express';
+import express from 'express';
 import {
-  createPost,
-  getAllPosts,
+  getPosts,
   getPostById,
+  createPost,
   updatePost,
   deletePost,
+  getMyPosts,
+  getPostsByUser,
+  getCategories,
+  likePost,
+  addComment
 } from '../controllers/postController';
+import { protect } from '../middleware/auth';
 
-const router = Router();
+const router = express.Router();
 
-router.post('/', createPost as RequestHandler);
-router.get('/', getAllPosts as RequestHandler);
-router.get('/:id', getPostById as RequestHandler);
-router.put('/:id', updatePost as RequestHandler);
-router.delete('/:id', deletePost as RequestHandler);
+// Public routes
+router.get('/', getPosts);
+router.get('/categories', getCategories);
+router.get('/user/:username', getPostsByUser);
+router.get('/:id', getPostById);
+router.put('/:id/like', likePost);
+
+// Protected routes
+router.post('/', protect, createPost);
+router.put('/:id', protect, updatePost);
+router.delete('/:id', protect, deletePost);
+router.get('/my', protect, getMyPosts);
+router.post('/:id/comments', protect, addComment);
 
 export default router; 

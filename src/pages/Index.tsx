@@ -2,24 +2,34 @@ import { useEffect, useState } from "react";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
-import { ArrowRight } from "lucide-react";
-import { api, Post } from "@/lib/api";
+import { ArrowRight, Search, TrendingUp, BookOpen, Users } from "lucide-react";
+import { api, Post, PaginatedResponse } from "@/lib/api";
 import { useToast } from "@/components/ui/use-toast";
+import CategoryFilter from "@/components/ui/CategoryFilter";
+import { Input } from "@/components/ui/input";
+import { motion } from "framer-motion";
 
 export default function Index() {
   const [posts, setPosts] = useState<Post[]>([]);
+  const [filteredPosts, setFilteredPosts] = useState<Post[]>([]);
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState<string>("");
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
   useEffect(() => {
     const fetchPosts = async () => {
       try {
-        const fetchedPosts = await api.getPosts();
+        const response = await api.getPosts();
+        // Handle both array response and paginated response
+        const fetchedPosts = Array.isArray(response) ? response : response.posts;
         setPosts(fetchedPosts);
+        setFilteredPosts(fetchedPosts);
       } catch (error) {
+        console.error('Error fetching posts:', error);
         toast({
-          title: "Error",
-          description: "Failed to fetch posts. Please try again later.",
+          title: "Connection Error",
+          description: "Could not connect to the server. Please make sure the backend is running on port 5000.",
           variant: "destructive",
         });
       } finally {
@@ -29,6 +39,54 @@ export default function Index() {
 
     fetchPosts();
   }, [toast]);
+
+  useEffect(() => {
+    let result = posts;
+    
+    // Apply category filter
+    if (selectedCategory) {
+      result = result.filter(post => post.category === selectedCategory);
+    }
+    
+    // Apply search filter
+    if (searchQuery.trim() !== "") {
+      const query = searchQuery.toLowerCase();
+      result = result.filter(
+        post => 
+          post.title.toLowerCase().includes(query) || 
+          post.content.toLowerCase().includes(query)
+      );
+    }
+    
+    setFilteredPosts(result);
+  }, [selectedCategory, searchQuery, posts]);
+
+  const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+  };
+
+  // Animation variants
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1
+      }
+    }
+  };
+
+  const itemVariants = {
+    hidden: { y: 20, opacity: 0 },
+    visible: {
+      y: 0,
+      opacity: 1,
+      transition: {
+        type: "spring",
+        stiffness: 100
+      }
+    }
+  };
 
   return (
     <div>
@@ -45,26 +103,51 @@ export default function Index() {
         />
         
         {/* Content */}
-        <div className="relative z-10 container mx-auto px-4 text-center">
-          <div className="inline-block mb-6 px-3 py-1 bg-white/10 backdrop-blur-sm rounded-full">
+        <motion.div 
+          className="relative z-10 container mx-auto px-4 text-center"
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+        >
+          <motion.div 
+            className="inline-block mb-6 px-3 py-1 bg-white/10 backdrop-blur-sm rounded-full"
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.2 }}
+          >
             <span className="text-white/90 text-sm font-medium">
               ✨ Start your writing journey today
             </span>
-          </div>
+          </motion.div>
           
-          <h1 className="text-6xl md:text-8xl font-bold text-white mb-6 tracking-tight font-suisse">
+          <motion.h1 
+            className="text-6xl md:text-8xl font-bold text-white mb-6 tracking-tight font-suisse"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4, duration: 0.8 }}
+          >
             Share Your Story <br/>
             <span className="bg-gradient-to-r from-yellow-200 to-yellow-400 text-transparent bg-clip-text">
               With the World
             </span>
-          </h1>
+          </motion.h1>
           
-          <p className="text-xl md:text-2xl text-white/90 max-w-3xl mx-auto mb-12 font-suisse font-light">
+          <motion.p 
+            className="text-xl md:text-2xl text-white/90 max-w-3xl mx-auto mb-12 font-suisse font-light"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.6 }}
+          >
             Discover stories, thinking, and expertise from writers on any topic. 
             Join our community of writers and readers.
-          </p>
+          </motion.p>
           
-          <div className="flex flex-col sm:flex-row justify-center gap-4 items-center">
+          <motion.div 
+            className="flex flex-col sm:flex-row justify-center gap-4 items-center"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.8 }}
+          >
             <Button 
               size="lg" 
               className="bg-white text-black hover:bg-white/90 px-8 py-6 text-lg rounded-full font-suisse group"
@@ -84,61 +167,104 @@ export default function Index() {
             >
               <Link to="/categories">Explore Categories</Link>
             </Button>
-          </div>
+          </motion.div>
           
-          <div className="mt-16 text-white/80">
+          <motion.div 
+            className="mt-16 text-white/80"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1 }}
+          >
             <p className="text-sm font-medium mb-3">Trusted by writers worldwide</p>
             <div className="flex justify-center items-center gap-8">
-              <span className="text-2xl font-bold">{posts.length}+</span>
-              <span className="text-2xl font-bold">50K+</span>
-              <span className="text-2xl font-bold">100+</span>
+              <div className="flex flex-col items-center">
+                <BookOpen className="h-6 w-6 mb-2" />
+                <span className="text-2xl font-bold">{posts.length}+</span>
+                <span className="text-sm">Active Posts</span>
+              </div>
+              <div className="flex flex-col items-center">
+                <Users className="h-6 w-6 mb-2" />
+                <span className="text-2xl font-bold">1K+</span>
+                <span className="text-sm">Writers</span>
+              </div>
+              <div className="flex flex-col items-center">
+                <TrendingUp className="h-6 w-6 mb-2" />
+                <span className="text-2xl font-bold">100+</span>
+                <span className="text-sm">Categories</span>
+              </div>
             </div>
-            <div className="flex justify-center items-center gap-8 text-sm">
-              <span>Active Posts</span>
-              <span>Writers</span>
-              <span>Categories</span>
-            </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       </div>
 
       {/* Blog Posts Grid */}
       <div className="container mx-auto px-4 py-16">
+        <h2 className="text-3xl font-bold mb-8">Latest Articles</h2>
+        
+        <div className="flex flex-col md:flex-row justify-between items-start gap-4 mb-8">
+          <div className="w-full md:w-auto">
+            <CategoryFilter 
+              selectedCategory={selectedCategory}
+              onSelectCategory={setSelectedCategory}
+            />
+          </div>
+          
+          <div className="relative w-full md:w-64">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input
+              placeholder="Search posts..."
+              value={searchQuery}
+              onChange={handleSearch}
+              className="pl-10"
+            />
+          </div>
+        </div>
+        
         {loading ? (
-          <div className="text-center text-lg">Loading posts...</div>
-        ) : posts.length === 0 ? (
-          <div className="text-center text-lg">
-            No posts yet. Be the first to write one!
+          <div className="flex justify-center items-center py-20">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+          </div>
+        ) : filteredPosts.length === 0 ? (
+          <div className="text-center py-20">
+            <div className="text-5xl mb-4">🔍</div>
+            <h3 className="text-2xl font-bold mb-2">No posts found</h3>
+            <p className="text-muted-foreground mb-6">
+              {selectedCategory 
+                ? `No posts found in the ${selectedCategory} category.` 
+                : searchQuery 
+                  ? "No posts match your search criteria."
+                  : "No posts yet. Be the first to write one!"}
+            </p>
+            <Button asChild>
+              <Link to="/write">Create a Post</Link>
+            </Button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {posts.map((post) => (
-              <BlogCard
-                key={post._id}
-                post={{
-                  id: post._id,
-                  title: post.title,
-                  content: post.content,
-                  excerpt: post.content.substring(0, 150) + "...",
-                  author: {
-                    id: "1",
-                    name: post.author,
-                    avatar: `https://api.dicebear.com/7.x/initials/svg?seed=${post.author}`,
-                    bio: "",
-                    social: {}
-                  },
-                  categories: [],
-                  tags: [],
-                  createdAt: post.createdAt,
-                  updatedAt: post.updatedAt,
-                  readingTime: Math.ceil(post.content.split(" ").length / 200),
-                  likes: 0,
-                  comments: [],
-                  status: "published" as const
-                }}
-              />
+          <motion.div 
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+          >
+            {filteredPosts.map((post) => (
+              <motion.div key={post._id} variants={itemVariants}>
+                <BlogCard
+                  post={{
+                    id: post._id || post.id,
+                    title: post.title,
+                    content: post.content.substring(0, 150) + "...",
+                    author: post.author,
+                    category: post.category,
+                    imageUrl: post.imageUrl,
+                    likes: post.likes || 0,
+                    comments: post.comments || [],
+                    createdAt: post.createdAt,
+                    updatedAt: post.updatedAt
+                  }}
+                />
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
         )}
       </div>
     </div>

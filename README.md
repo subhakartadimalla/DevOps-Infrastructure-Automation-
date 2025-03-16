@@ -1,69 +1,247 @@
-# Welcome to your Lovable project
+# Blogit
 
-## Project info
+A full-stack blogging platform built with React, Node.js, Express, and MongoDB.
 
-**URL**: https://lovable.dev/projects/7bbd99df-6094-4e72-8e84-733790eb55ae
+## Features
 
-## How can I edit this code?
+-  User authentication (register, login, profile management)
+-  Blog post creation, editing, and deletion
+-  Post categorization and filtering
+-  Post comments and likes
+-  Admin dashboard for user and content management
+-  Responsive design for all devices
+-  Mock authentication for development without a backend
 
-There are several ways of editing your application.
+## Tech Stack
 
-**Use Lovable**
+### Frontend
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/7bbd99df-6094-4e72-8e84-733790eb55ae) and start prompting.
+-  React with TypeScript
+-  Vite for fast development and building
+-  React Router for navigation
+-  Shadcn UI components
+-  Tailwind CSS for styling
+-  Axios for API requests
+-  React Query for data fetching and caching
 
-Changes made via Lovable will be committed automatically to this repo.
+### Backend
 
-**Use your preferred IDE**
+-  Node.js with Express
+-  TypeScript for type safety
+-  MongoDB for database
+-  JWT for authentication
+-  Mongoose for MongoDB object modeling
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## Development Setup
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+### Prerequisites
 
-Follow these steps:
+-  Node.js (v16+)
+-  npm or yarn
+-  MongoDB (local or Atlas)
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+### Installation
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+1. Clone the repository:
 
-# Step 3: Install the necessary dependencies.
-npm i
+   ```bash
+   git clone https://github.com/yourusername/blogit.git
+   cd blogit
+   ```
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+2. Install dependencies:
 
-**Edit a file directly in GitHub**
+   ```bash
+   # Install frontend dependencies
+   npm install
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+   # Install backend dependencies
+   cd server
+   npm install
+   cd ..
+   ```
 
-**Use GitHub Codespaces**
+3. Set up environment variables:
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+   -  Copy the example environment files:
 
-## What technologies are used for this project?
+   ```bash
+   # For frontend
+   cp .env.example .env
 
-This project is built with .
+   # For backend
+   cp server/.env.example server/.env
+   ```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+   -  Update the values in the `.env` files with your own configuration
 
-## How can I deploy this project?
+   Frontend `.env` contains:
 
-Simply open [Lovable](https://lovable.dev/projects/7bbd99df-6094-4e72-8e84-733790eb55ae) and click on Share -> Publish.
+   ```
+   VITE_API_URL=http://localhost:3001
+   VITE_APP_NAME=Blogit
+   VITE_APP_VERSION=1.0.0
+   ```
 
-## I want to use a custom domain - is that possible?
+   Backend `.env` contains:
 
-We don't support custom domains (yet). If you want to deploy your project under your own domain then we recommend using Netlify. Visit our docs for more details: [Custom domains](https://docs.lovable.dev/tips-tricks/custom-domain/)
+   ```
+   PORT=5000
+   NODE_ENV=development
+   MONGODB_URI=mongodb://localhost:27017/blogit
+   JWT_SECRET=your_jwt_secret_key_here
+   JWT_EXPIRE=30d
+   CORS_ORIGIN=http://localhost:8081
+   ```
+
+4. Start the development servers:
+
+   ```bash
+   # Start the backend server
+   cd server
+   npm run dev
+
+   # In a new terminal, start the frontend server
+   cd ..
+   npm run dev
+   ```
+
+5. Open your browser and navigate to `http://localhost:3000`
+
+## Production Deployment
+
+### MongoDB Atlas Setup
+
+1. Create a MongoDB Atlas account at [https://www.mongodb.com/cloud/atlas](https://www.mongodb.com/cloud/atlas)
+2. Create a new project and cluster
+3. Set up database access (create a user with appropriate permissions)
+4. Set up network access (whitelist your IP or allow access from anywhere)
+5. Get your connection string from the "Connect" button
+
+### Backend Deployment
+
+1. Update the production environment variables:
+
+   ```bash
+   # Run the setup script to create production env files
+   ./scripts/setup-production.sh
+
+   # Edit the server/.env.production file with your actual values
+   ```
+
+2. Deploy to your preferred hosting provider (Heroku, DigitalOcean, AWS, etc.)
+
+   -  For Heroku, you can use the Heroku CLI:
+
+      ```bash
+      heroku create blogit-api
+      git subtree push --prefix server heroku main
+      ```
+
+   -  For a VPS (DigitalOcean, AWS EC2, etc.):
+
+      ```bash
+      # Build the backend
+      cd server
+      npm run build
+
+      # Copy the dist folder, package.json, and .env.production to your server
+      # Install dependencies on the server
+      npm install --production
+
+      # Start the server with PM2
+      pm2 start dist/index.js --name blogit-api
+      ```
+
+3. Set up a reverse proxy (Nginx) to serve your API:
+
+   ```nginx
+   server {
+       listen 80;
+       server_name api.yourdomain.com;
+
+       location / {
+           proxy_pass http://localhost:5000;
+           proxy_http_version 1.1;
+           proxy_set_header Upgrade $http_upgrade;
+           proxy_set_header Connection 'upgrade';
+           proxy_set_header Host $host;
+           proxy_cache_bypass $http_upgrade;
+       }
+   }
+   ```
+
+4. Set up SSL with Let's Encrypt:
+   ```bash
+   sudo certbot --nginx -d api.yourdomain.com
+   ```
+
+### Frontend Deployment
+
+1. Update the production environment variables:
+
+   ```bash
+   # Edit the .env.production file with your actual values
+   ```
+
+2. Build the frontend:
+
+   ```bash
+   npm run build
+   ```
+
+3. Deploy the `dist` folder to your preferred hosting provider:
+
+   -  For Netlify/Vercel: Connect your GitHub repository and set up automatic deployments
+   -  For a VPS: Copy the `dist` folder to your server and serve it with Nginx:
+
+      ```nginx
+      server {
+          listen 80;
+          server_name yourdomain.com;
+
+          root /path/to/dist;
+          index index.html;
+
+          location / {
+              try_files $uri $uri/ /index.html;
+          }
+      }
+      ```
+
+4. Set up SSL with Let's Encrypt:
+   ```bash
+   sudo certbot --nginx -d yourdomain.com
+   ```
+
+## Scaling for Production
+
+### Database Scaling
+
+-  Set up MongoDB Atlas with appropriate tier based on expected traffic
+-  Consider using MongoDB Atlas sharding for horizontal scaling
+-  Implement database indexing for frequently queried fields
+
+### Backend Scaling
+
+-  Use a load balancer to distribute traffic across multiple instances
+-  Implement caching with Redis for frequently accessed data
+-  Use PM2 cluster mode to utilize all CPU cores
+
+### Frontend Scaling
+
+-  Use a CDN to serve static assets
+-  Implement code splitting to reduce initial load time
+-  Use service workers for offline capabilities
+
+## Monitoring and Maintenance
+
+-  Set up logging with Winston or similar
+-  Implement error tracking with Sentry
+-  Set up monitoring with Prometheus and Grafana
+-  Regularly backup your database
+-  Set up CI/CD pipelines for automated testing and deployment
+
+## License
+
+MIT

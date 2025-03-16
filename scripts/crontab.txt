@@ -1,0 +1,22 @@
+# Blogit Crontab Configuration
+# Copy this file to your server and install with: crontab crontab.txt
+
+# Environment variables
+SHELL=/bin/bash
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+APP_DIR=/path/to/blogit
+
+# Daily MongoDB backup at 2 AM
+0 2 * * * cd $APP_DIR && ./scripts/backup-mongodb.sh >> ./logs/backup.log 2>&1
+
+# Weekly log rotation
+0 0 * * 0 cd $APP_DIR && find ./logs -name "*.log" -mtime +7 -exec gzip {} \;
+
+# Renew SSL certificates (twice daily)
+0 0,12 * * * cd $APP_DIR && ./scripts/init-letsencrypt.sh >> ./logs/letsencrypt.log 2>&1
+
+# Restart application weekly to clear memory leaks (Sunday 3 AM)
+0 3 * * 0 cd $APP_DIR && docker-compose restart >> ./logs/restart.log 2>&1
+
+# Check disk space and send alert if over 80% (daily)
+0 7 * * * df -h | awk '$5 > 80 {print "Disk space alert: " $6 " is at " $5}' | mail -s "Blogit Server: Disk Space Alert" your-email@example.com 
