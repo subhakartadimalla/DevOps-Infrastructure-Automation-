@@ -33,10 +33,13 @@ export default function Write() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    // In a real app, you would upload to a cloud storage service
-    // For now, we'll create a local URL
-    const url = URL.createObjectURL(file);
-    setImageUrl(url);
+    // Convert the file to a base64 string
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const base64String = reader.result as string;
+      setImageUrl(base64String);
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -75,10 +78,8 @@ export default function Write() {
         description: "Post created successfully!",
       });
 
-      // Wait for the toast to be visible before navigating
-      setTimeout(() => {
-        navigate(`/post/${post._id}`);
-      }, 1000);
+      // Navigate back to the home page to see the new post
+      navigate('/');
     } catch (error) {
       console.error('Error creating post:', error);
       toast({
@@ -153,16 +154,20 @@ export default function Write() {
                   }`}
                 >
                   <ImagePlus className="w-5 h-5" />
-                  Choose Image
+                  {imageUrl ? 'Change Image' : 'Choose Image'}
                 </label>
-                {imageUrl && (
+                {imageUrl && <span className="text-green-500">✓ Image selected</span>}
+              </div>
+              {imageUrl && (
+                <div className="mt-2">
+                  <p className="text-sm text-muted-foreground mb-2">Image Preview:</p>
                   <img
                     src={imageUrl}
                     alt="Preview"
-                    className="w-20 h-20 object-cover rounded"
+                    className="w-full max-h-[200px] object-contain rounded border"
                   />
-                )}
-              </div>
+                </div>
+              )}
             </div>
 
             <div className="space-y-2">

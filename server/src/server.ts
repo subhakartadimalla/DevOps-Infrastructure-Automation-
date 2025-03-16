@@ -11,7 +11,9 @@ const PORT = 3001; // Use a different port
 
 // CORS middleware - allow all origins
 app.use(cors());
-app.use(express.json());
+// Increase JSON body parser limit for larger payloads (like base64 images)
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 // Define types for our data
 interface Author {
@@ -37,6 +39,18 @@ interface Post {
   comments: Comment[];
   createdAt: string;
   updatedAt: string;
+  imageUrl: string;
+}
+
+interface User {
+  _id: string;
+  username: string;
+  email: string;
+  password: string;
+  role: string;
+  bio: string;
+  profilePicture: string;
+  token: string;
 }
 
 // In-memory storage for posts
@@ -54,7 +68,8 @@ const posts: Post[] = [
     likes: 0,
     comments: [],
     createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString()
+    updatedAt: new Date().toISOString(),
+    imageUrl: ''
   },
   {
     _id: '2',
@@ -69,7 +84,22 @@ const posts: Post[] = [
     likes: 0,
     comments: [],
     createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString()
+    updatedAt: new Date().toISOString(),
+    imageUrl: ''
+  }
+];
+
+// In-memory storage for users
+const users: User[] = [
+  {
+    _id: 'user1',
+    username: 'testuser',
+    email: 'test@example.com',
+    password: 'password',
+    role: 'user',
+    bio: '',
+    profilePicture: '',
+    token: 'fake-jwt-token'
   }
 ];
 
@@ -86,6 +116,8 @@ app.get('/api/posts', (req, res) => {
   if (category && category !== 'All') {
     filteredPosts = posts.filter(post => post.category === category);
   }
+  
+  console.log(`Returning ${filteredPosts.length} posts`);
   
   res.json({
     posts: filteredPosts,
@@ -109,17 +141,21 @@ app.get('/api/posts/:id', (req, res) => {
 
 // Create a new post
 app.post('/api/posts', (req, res) => {
-  const { title, content, category } = req.body;
+  const { title, content, category, imageUrl } = req.body;
   
   if (!title || !content) {
     return res.status(400).json({ message: 'Title and content are required' });
   }
+  
+  // Log the imageUrl to see if it's being received
+  console.log('Received imageUrl:', imageUrl ? 'Image URL present (length: ' + imageUrl.length + ')' : 'No image URL');
   
   const newPost: Post = {
     _id: String(Date.now()),
     title,
     content,
     category: category || 'Tech',
+    imageUrl: imageUrl || '',
     author: {
       _id: 'user1',
       username: 'testuser',
@@ -132,12 +168,13 @@ app.post('/api/posts', (req, res) => {
   };
   
   posts.push(newPost);
+  console.log(`Created new post with ID: ${newPost._id}, total posts: ${posts.length}`);
   res.status(201).json(newPost);
 });
 
 // Update a post
 app.put('/api/posts/:id', (req, res) => {
-  const { title, content, category } = req.body;
+  const { title, content, category, imageUrl } = req.body;
   const postIndex = posts.findIndex(p => p._id === req.params.id);
   
   if (postIndex === -1) {
@@ -149,6 +186,7 @@ app.put('/api/posts/:id', (req, res) => {
     title: title || posts[postIndex].title,
     content: content || posts[postIndex].content,
     category: category || posts[postIndex].category,
+    imageUrl: imageUrl !== undefined ? imageUrl : posts[postIndex].imageUrl,
     updatedAt: new Date().toISOString()
   };
   
@@ -208,20 +246,23 @@ app.get('/api/posts/categories', (req, res) => {
   res.json(['Tech', 'Lifestyle', 'Business', 'Health', 'Travel', 'Other']);
 });
 
-// User authentication routes (simplified)
+// User authentication routes (improved)
 app.post('/api/users/login', (req, res) => {
   const { email, password } = req.body;
   
-  // Simple validation
-  if (email === 'test@example.com' && password === 'password') {
+  // Find user by email
+  const user = users.find(u => u.email === email);
+  
+  // Check if user exists and password matches
+  if (user && user.password === password) {
     res.json({
-      _id: 'user1',
-      username: 'testuser',
-      email: 'test@example.com',
-      role: 'user',
-      bio: '',
-      profilePicture: '',
-      token: 'fake-jwt-token'
+      _id: user._id,
+      username: user.username,
+      email: user.email,
+      role: user.role,
+      bio: user.bio,
+      profilePicture: user.profilePicture,
+      token: 'fake-jwt-token-' + Date.now() // Generate a unique token
     });
   } else {
     res.status(401).json({ message: 'Invalid credentials' });
@@ -236,15 +277,30 @@ app.post('/api/users/register', (req, res) => {
     return res.status(400).json({ message: 'All fields are required' });
   }
   
-  res.status(201).json({
-    _id: 'user2',
+  // Check if user already exists
+  const userExists = users.some(u => u.email === email || u.username === username);
+  if (userExists) {
+    return res.status(400).json({ message: 'User already exists with this email or username' });
+  }
+  
+  // Create new user
+  const newUser: User = {
+    _id: 'user' + (users.length + 1),
     username,
     email,
+    password,
     role: 'user',
     bio: '',
     profilePicture: '',
-    token: 'fake-jwt-token'
-  });
+    token: 'fake-jwt-token-' + Date.now()
+  };
+  
+  // Add user to in-memory storage
+  users.push(newUser);
+  
+  // Return user data without password
+  const { password: _, ...userWithoutPassword } = newUser;
+  res.status(201).json(userWithoutPassword);
 });
 
 // Start server

@@ -17,28 +17,46 @@ export default function Index() {
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 
-  useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        const response = await api.getPosts();
-        // Handle both array response and paginated response
-        const fetchedPosts = Array.isArray(response) ? response : response.posts;
-        setPosts(fetchedPosts);
-        setFilteredPosts(fetchedPosts);
-      } catch (error) {
-        console.error('Error fetching posts:', error);
-        toast({
-          title: "Connection Error",
-          description: "Could not connect to the server. Please make sure the backend is running on port 5000.",
-          variant: "destructive",
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
+  // Function to fetch posts
+  const fetchPosts = async () => {
+    setLoading(true);
+    try {
+      console.log('Fetching posts...');
+      const response = await api.getPosts();
+      // Handle both array response and paginated response
+      const fetchedPosts = Array.isArray(response) ? response : response.posts;
+      console.log('Fetched posts:', fetchedPosts);
+      setPosts(fetchedPosts);
+      setFilteredPosts(fetchedPosts);
+    } catch (error) {
+      console.error('Error fetching posts:', error);
+      toast({
+        title: "Connection Error",
+        description: "Could not connect to the server. Please make sure the backend is running.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  // Fetch posts on component mount
+  useEffect(() => {
     fetchPosts();
-  }, [toast]);
+    
+    // Add event listener for focus to refresh posts when user returns to the page
+    const handleFocus = () => {
+      console.log('Window focused, refreshing posts');
+      fetchPosts();
+    };
+    
+    window.addEventListener('focus', handleFocus);
+    
+    // Clean up event listener
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, []);
 
   useEffect(() => {
     let result = posts;
