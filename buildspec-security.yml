@@ -1,0 +1,57 @@
+version: 0.2
+
+phases:
+   install:
+      runtime-versions:
+         nodejs: 20
+      commands:
+         - npm install -g sonarqube-scanner
+         - docker pull owasp/zap2docker-stable
+         - docker pull aquasec/trivy
+
+   pre_build:
+      commands:
+         - echo Installing source dependencies...
+         - npm install
+         - cd server && npm install && cd ..
+
+   build:
+      commands:
+         # Run SonarQube scan
+         - sonar-scanner
+
+         # Run OWASP ZAP scan
+         - docker run --rm -v $(pwd)/security-reports:/zap/wrk owasp/zap2docker-stable zap-baseline.py -t http://frontend -r zap-report.html
+
+         # Run Trivy scan
+         - docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v $(pwd)/security-reports:/reports aquasec/trivy image frontend:latest -f json -o /reports/trivy-report.json
+
+   post_build:
+      commands:
+         - echo Security scanning completed on $(date)
+         - |
+            if [ -f security-reports/zap-report.html ]; then
+              echo "OWASP ZAP scan completed"
+            else
+              echo "OWASP ZAP scan failed"
+              exit 1
+            fi
+         - |
+            if [ -f security-reports/trivy-report.json ]; then
+              echo "Trivy scan completed"
+            else
+              echo "Trivy scan failed"
+              exit 1
+            fi
+
+reports:
+   security-reports:
+      files:
+         - security-reports/**/*
+      base-directory: $(pwd)
+      file-format: HTML
+
+artifacts:
+   files:
+      - security-reports/**/*
+   base-directory: $(pwd)

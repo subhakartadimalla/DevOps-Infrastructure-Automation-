@@ -1,0 +1,53 @@
+version: 2
+updates:
+   # Frontend dependencies
+   - package-ecosystem: "npm"
+     directory: "/"
+     schedule:
+        interval: "weekly"
+        day: "monday"
+     open-pull-requests-limit: 10
+     versioning-strategy: auto
+     labels:
+        - "dependencies"
+        - "frontend"
+     reviewers:
+        - "project-maintainers"
+
+   # Backend dependencies
+   - package-ecosystem: "npm"
+     directory: "/server"
+     schedule:
+        interval: "weekly"
+        day: "monday"
+     open-pull-requests-limit: 10
+     versioning-strategy: auto
+     labels:
+        - "dependencies"
+        - "backend"
+     reviewers:
+        - "project-maintainers"
+
+   # GitHub Actions
+   - package-ecosystem: "github-actions"
+     directory: "/"
+     schedule:
+        interval: "weekly"
+        day: "monday"
+     labels:
+        - "dependencies"
+        - "github-actions"
+     reviewers:
+        - "project-maintainers"
+
+   # Docker dependencies
+   - package-ecosystem: "docker"
+     directory: "/"
+     schedule:
+        interval: "weekly"
+        day: "monday"
+     labels:
+        - "dependencies"
+        - "docker"
+     reviewers:
+        - "project-maintainers"

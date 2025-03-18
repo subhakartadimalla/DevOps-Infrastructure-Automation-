@@ -1,0 +1,109 @@
+name: CI/CD Pipeline
+
+on:
+   push:
+      branches: [main]
+   pull_request:
+      branches: [main]
+
+jobs:
+   build-and-test:
+      runs-on: ubuntu-latest
+
+      services:
+         mongodb:
+            image: mongo:latest
+            ports:
+               - 27017:27017
+
+      steps:
+         - uses: actions/checkout@v4
+
+         - name: Setup Node.js
+           uses: actions/setup-node@v4
+           with:
+              node-version: "20"
+              cache: "npm"
+
+         # Frontend
+         - name: Install frontend dependencies
+           run: npm ci
+
+         - name: Build frontend
+           run: npm run build
+
+         - name: Test frontend
+           run: npm test
+
+         # Backend
+         - name: Install backend dependencies
+           working-directory: ./server
+           run: npm ci
+
+         - name: Build backend
+           working-directory: ./server
+           run: npm run build
+
+         - name: Test backend
+           working-directory: ./server
+           run: npm test
+           env:
+              MONGODB_URI: mongodb://localhost:27017/blogit-test
+              JWT_SECRET: test-secret
+
+         - name: Upload build artifacts
+           uses: actions/upload-artifact@v4
+           with:
+              name: build-artifacts
+              path: |
+                 dist/
+                 server/dist/
+
+   deploy:
+      needs: build-and-test
+      if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+      runs-on: ubuntu-latest
+
+      steps:
+         - uses: actions/checkout@v4
+
+         - name: Configure AWS credentials
+           uses: aws-actions/configure-aws-credentials@v4
+           with:
+              aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+              aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+              aws-region: us-east-1
+
+         - name: Login to Amazon ECR
+           id: login-ecr
+           uses: aws-actions/amazon-ecr-login@v2
+
+         - name: Download build artifacts
+           uses: actions/download-artifact@v4
+           with:
+              name: build-artifacts
+
+         - name: Build and push frontend image
+           env:
+              ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+              ECR_REPOSITORY: blogit-frontend
+              IMAGE_TAG: ${{ github.sha }}
+           run: |
+              docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG -t $ECR_REGISTRY/$ECR_REPOSITORY:latest -f Dockerfile.frontend .
+              docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+              docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+
+         - name: Build and push backend image
+           env:
+              ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+              ECR_REPOSITORY: blogit-backend
+              IMAGE_TAG: ${{ github.sha }}
+           run: |
+              docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG -t $ECR_REGISTRY/$ECR_REPOSITORY:latest -f Dockerfile.backend .
+              docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+              docker push $ECR_REGISTRY/$ECR_REPOSITORY:latest
+
+         - name: Deploy to ECS
+           run: |
+              aws ecs update-service --cluster blogit-cluster --service blogit-frontend --force-new-deployment
+              aws ecs update-service --cluster blogit-cluster --service blogit-backend --force-new-deployment

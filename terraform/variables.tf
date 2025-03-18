@@ -31,7 +31,7 @@ variable "frontend_container_port" {
 variable "backend_container_port" {
   description = "Port exposed by the backend container"
   type        = number
-  default     = 5000
+  default     = 3001
 }
 
 variable "mongodb_atlas_public_key" {

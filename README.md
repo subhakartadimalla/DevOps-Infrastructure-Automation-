@@ -1,247 +1,167 @@
-# Blogit
+# Blogit - Modern Blog Platform
 
-A full-stack blogging platform built with React, Node.js, Express, and MongoDB.
+A full-stack blog platform built with React, Node.js, and modern DevOps practices.
 
 ## Features
 
--  User authentication (register, login, profile management)
--  Blog post creation, editing, and deletion
--  Post categorization and filtering
--  Post comments and likes
--  Admin dashboard for user and content management
--  Responsive design for all devices
--  Mock authentication for development without a backend
+-  User authentication and authorization
+-  Blog post creation and management
+-  Admin dashboard
+-  Real-time updates
+-  Image upload support
+-  Responsive design
+-  Security scanning and monitoring
 
-## Tech Stack
+## Technology Stack
 
 ### Frontend
 
 -  React with TypeScript
--  Vite for fast development and building
--  React Router for navigation
--  Shadcn UI components
--  Tailwind CSS for styling
--  Axios for API requests
--  React Query for data fetching and caching
+-  Vite for build tooling
+-  shadcn/ui for components
+-  TanStack Query for data fetching
 
 ### Backend
 
 -  Node.js with Express
--  TypeScript for type safety
+-  TypeScript
 -  MongoDB for database
 -  JWT for authentication
--  Mongoose for MongoDB object modeling
 
-## Development Setup
+### DevOps & Infrastructure
+
+-  AWS (ECS, ALB, Route53)
+-  Terraform for infrastructure
+-  Docker for containerization
+-  GitHub Actions for CI/CD
+-  Prometheus & Grafana for monitoring
+-  SonarQube, OWASP ZAP, and Trivy for security
+
+## Getting Started
 
 ### Prerequisites
 
--  Node.js (v16+)
--  npm or yarn
--  MongoDB (local or Atlas)
+-  Node.js 20.x
+-  Docker and Docker Compose
+-  AWS CLI (for deployment)
+-  Terraform (for infrastructure)
 
-### Installation
+### Local Development
 
 1. Clone the repository:
 
-   ```bash
-   git clone https://github.com/yourusername/blogit.git
-   cd blogit
-   ```
+```bash
+git clone https://github.com/yourusername/blogit.git
+cd blogit
+```
 
 2. Install dependencies:
 
-   ```bash
-   # Install frontend dependencies
-   npm install
+```bash
+# Frontend dependencies
+npm install
 
-   # Install backend dependencies
-   cd server
-   npm install
-   cd ..
-   ```
+# Backend dependencies
+cd server
+npm install
+cd ..
+```
 
 3. Set up environment variables:
 
-   -  Copy the example environment files:
+```bash
+cp .env.example .env
+cp server/.env.example server/.env
+```
 
-   ```bash
-   # For frontend
-   cp .env.example .env
+4. Start development environment:
 
-   # For backend
-   cp server/.env.example server/.env
-   ```
+```bash
+# Start MongoDB
+docker-compose -f docker-compose.dev.yml up -d
 
-   -  Update the values in the `.env` files with your own configuration
+# Start backend
+cd server
+npm run dev
 
-   Frontend `.env` contains:
+# Start frontend (in a new terminal)
+cd ..
+npm run dev
+```
 
-   ```
-   VITE_API_URL=http://localhost:3001
-   VITE_APP_NAME=Blogit
-   VITE_APP_VERSION=1.0.0
-   ```
+### Production Deployment
 
-   Backend `.env` contains:
+1. Set up infrastructure:
 
-   ```
-   PORT=5000
-   NODE_ENV=development
-   MONGODB_URI=mongodb://localhost:27017/blogit
-   JWT_SECRET=your_jwt_secret_key_here
-   JWT_EXPIRE=30d
-   CORS_ORIGIN=http://localhost:8081
-   ```
+```bash
+cd terraform
+terraform init
+terraform plan
+terraform apply
+```
 
-4. Start the development servers:
+2. Configure environment variables:
 
-   ```bash
-   # Start the backend server
-   cd server
-   npm run dev
+```bash
+cp .env.example .env.production
+cp server/.env.example server/.env.production
+```
 
-   # In a new terminal, start the frontend server
-   cd ..
-   npm run dev
-   ```
+3. Deploy the application:
 
-5. Open your browser and navigate to `http://localhost:3000`
+```bash
+./scripts/deploy.sh production
+```
 
-## Production Deployment
+4. Set up SSL certificates:
 
-### MongoDB Atlas Setup
+```bash
+./scripts/init-letsencrypt.sh
+```
 
-1. Create a MongoDB Atlas account at [https://www.mongodb.com/cloud/atlas](https://www.mongodb.com/cloud/atlas)
-2. Create a new project and cluster
-3. Set up database access (create a user with appropriate permissions)
-4. Set up network access (whitelist your IP or allow access from anywhere)
-5. Get your connection string from the "Connect" button
+### Security Scanning
 
-### Backend Deployment
+Run security scans:
 
-1. Update the production environment variables:
+```bash
+# Start security services
+docker-compose -f docker-compose.yml up sonarqube zap trivy
 
-   ```bash
-   # Run the setup script to create production env files
-   ./scripts/setup-production.sh
+# Run SonarQube scan
+npm run sonar
 
-   # Edit the server/.env.production file with your actual values
-   ```
+# View security reports in ./security-reports
+```
 
-2. Deploy to your preferred hosting provider (Heroku, DigitalOcean, AWS, etc.)
+### Monitoring
 
-   -  For Heroku, you can use the Heroku CLI:
+Access monitoring dashboards:
 
-      ```bash
-      heroku create blogit-api
-      git subtree push --prefix server heroku main
-      ```
+-  Grafana: http://localhost:3000
+-  Prometheus: http://localhost:9090
+-  SonarQube: http://localhost:9000
 
-   -  For a VPS (DigitalOcean, AWS EC2, etc.):
+## Project Structure
 
-      ```bash
-      # Build the backend
-      cd server
-      npm run build
+```
+blogit/
+├── src/                  # Frontend source code
+├── server/              # Backend source code
+├── terraform/           # Infrastructure as Code
+├── monitoring/          # Monitoring configuration
+├── nginx/              # Nginx configuration
+├── scripts/            # Utility scripts
+└── security-reports/   # Security scan reports
+```
 
-      # Copy the dist folder, package.json, and .env.production to your server
-      # Install dependencies on the server
-      npm install --production
+## Contributing
 
-      # Start the server with PM2
-      pm2 start dist/index.js --name blogit-api
-      ```
-
-3. Set up a reverse proxy (Nginx) to serve your API:
-
-   ```nginx
-   server {
-       listen 80;
-       server_name api.yourdomain.com;
-
-       location / {
-           proxy_pass http://localhost:5000;
-           proxy_http_version 1.1;
-           proxy_set_header Upgrade $http_upgrade;
-           proxy_set_header Connection 'upgrade';
-           proxy_set_header Host $host;
-           proxy_cache_bypass $http_upgrade;
-       }
-   }
-   ```
-
-4. Set up SSL with Let's Encrypt:
-   ```bash
-   sudo certbot --nginx -d api.yourdomain.com
-   ```
-
-### Frontend Deployment
-
-1. Update the production environment variables:
-
-   ```bash
-   # Edit the .env.production file with your actual values
-   ```
-
-2. Build the frontend:
-
-   ```bash
-   npm run build
-   ```
-
-3. Deploy the `dist` folder to your preferred hosting provider:
-
-   -  For Netlify/Vercel: Connect your GitHub repository and set up automatic deployments
-   -  For a VPS: Copy the `dist` folder to your server and serve it with Nginx:
-
-      ```nginx
-      server {
-          listen 80;
-          server_name yourdomain.com;
-
-          root /path/to/dist;
-          index index.html;
-
-          location / {
-              try_files $uri $uri/ /index.html;
-          }
-      }
-      ```
-
-4. Set up SSL with Let's Encrypt:
-   ```bash
-   sudo certbot --nginx -d yourdomain.com
-   ```
-
-## Scaling for Production
-
-### Database Scaling
-
--  Set up MongoDB Atlas with appropriate tier based on expected traffic
--  Consider using MongoDB Atlas sharding for horizontal scaling
--  Implement database indexing for frequently queried fields
-
-### Backend Scaling
-
--  Use a load balancer to distribute traffic across multiple instances
--  Implement caching with Redis for frequently accessed data
--  Use PM2 cluster mode to utilize all CPU cores
-
-### Frontend Scaling
-
--  Use a CDN to serve static assets
--  Implement code splitting to reduce initial load time
--  Use service workers for offline capabilities
-
-## Monitoring and Maintenance
-
--  Set up logging with Winston or similar
--  Implement error tracking with Sentry
--  Set up monitoring with Prometheus and Grafana
--  Regularly backup your database
--  Set up CI/CD pipelines for automated testing and deployment
+1. Fork the repository
+2. Create a feature branch
+3. Commit your changes
+4. Push to the branch
+5. Create a Pull Request
 
 ## License
 
-MIT
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

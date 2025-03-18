@@ -1,8 +1,8 @@
 import axios from 'axios';
 
 // Make sure this points to the correct backend URL
-// Use the correct port for the backend (5000, not 3000)
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+// Use the correct port for the backend (3001)
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
 
 // Create an axios instance with default config
 const apiClient = axios.create({

@@ -11,7 +11,7 @@ echo "Creating production environment files..."
 # Backend .env
 cat > server/.env.production << EOL
 # Server Configuration
-PORT=5000
+PORT=3001
 NODE_ENV=production
 
 # MongoDB Atlas Connection

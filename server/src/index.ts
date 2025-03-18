@@ -21,7 +21,7 @@ if (!fs.existsSync(logDir)) {
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 3001;
 const NODE_ENV = process.env.NODE_ENV || 'development';
 
 // CORS middleware - more permissive for development
@@ -62,13 +62,35 @@ app.get('/api', (req, res) => {
 // MongoDB Connection
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/blogit';
 
+interface MongoError extends Error {
+  reason?: unknown;
+}
+
 const connectDB = async () => {
   try {
+    const mongooseOpts = {
+      useNewUrlParser: true,
+      useUnifiedTopology: true,
+      serverSelectionTimeoutMS: 5000, // Timeout after 5s instead of 30s
+      socketTimeoutMS: 45000, // Close sockets after 45s of inactivity
+    };
+
+    console.log('Connecting to MongoDB...');
     await mongoose.connect(MONGODB_URI);
-    console.log('Connected to MongoDB');
+    console.log('MongoDB Connected Successfully');
   } catch (error) {
     console.error('MongoDB connection error:', error);
-    // Exit process with failure if we can't connect to the database
+    
+    // More detailed error logging
+    if (error instanceof Error) {
+      console.error('Error name:', error.name);
+      console.error('Error message:', error.message);
+      if ('reason' in error) {
+        console.error('Error reason:', (error as MongoError).reason);
+      }
+    }
+    
+    // Exit process with failure
     process.exit(1);
   }
 };

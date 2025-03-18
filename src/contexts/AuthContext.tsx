@@ -86,7 +86,7 @@ interface AuthProviderProps {
 
 // Create an auth-specific axios instance
 const authApi = axios.create({
-  baseURL: `${import.meta.env.VITE_API_URL || 'http://localhost:5000'}/api`,
+  baseURL: `${import.meta.env.VITE_API_URL || 'http://localhost:3001'}/api`,
   timeout: 15000, // Increase timeout to 15 seconds
   headers: {
     'Content-Type': 'application/json',
@@ -185,7 +185,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     const checkBackendStatus = async () => {
       try {
         // Use the base API URL without any endpoint
-        const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+        const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
         // Try to access the root API endpoint (without duplicating /api)
         await axios.get(`${apiUrl}/api`, { 
           timeout: 5000 
@@ -298,7 +298,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       }
       
       // Use real authentication with backend
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
       const response = await axios.post(`${apiUrl}/api/users/login`, {
         email,
         password
@@ -365,7 +365,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       }
       
       // Use real registration with backend
-      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
       const response = await axios.post(`${apiUrl}/api/users/register`, {
         username,
         email,
