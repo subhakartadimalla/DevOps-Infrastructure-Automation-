@@ -7,7 +7,7 @@ import User, { IUser } from '../models/User';
 // @route   POST /api/posts
 // @access  Private
 const createPost = asyncHandler(async (req: Request, res: Response) => {
-  const { title, content, category } = req.body;
+  const { title, content, category, imageUrl } = req.body;
 
   if (!title || !content) {
     res.status(400);
@@ -19,6 +19,7 @@ const createPost = asyncHandler(async (req: Request, res: Response) => {
     title,
     content,
     category: category || 'Other',
+    imageUrl: imageUrl || '',
     author: req.user?._id,
   });
 

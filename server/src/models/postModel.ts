@@ -21,6 +21,10 @@ const postSchema = new mongoose.Schema(
       enum: ['Tech', 'Lifestyle', 'Business', 'Health', 'Travel', 'Other'],
       default: 'Other',
     },
+    imageUrl: {
+      type: String,
+      default: '',
+    },
     likes: {
       type: Number,
       default: 0,

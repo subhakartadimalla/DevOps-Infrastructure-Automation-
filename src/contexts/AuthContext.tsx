@@ -366,7 +366,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       
       // Use real registration with backend
       const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
-      const response = await axios.post(`${apiUrl}/api/users/register`, {
+      const response = await axios.post(`${apiUrl}/api/users`, {
         username,
         email,
         password

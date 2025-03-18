@@ -32,7 +32,9 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 }));
 
-app.use(express.json());
+// Configure body-parser limits
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ limit: '50mb', extended: true }));
 
 // Temporarily disable metrics middleware
 // app.use(metricsMiddleware);
@@ -68,15 +70,10 @@ interface MongoError extends Error {
 
 const connectDB = async () => {
   try {
-    const mongooseOpts = {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-      serverSelectionTimeoutMS: 5000, // Timeout after 5s instead of 30s
-      socketTimeoutMS: 45000, // Close sockets after 45s of inactivity
-    };
-
     console.log('Connecting to MongoDB...');
-    await mongoose.connect(MONGODB_URI);
+    await mongoose.connect(MONGODB_URI, {
+      dbName: 'blogit'
+    });
     console.log('MongoDB Connected Successfully');
   } catch (error) {
     console.error('MongoDB connection error:', error);
@@ -88,6 +85,8 @@ const connectDB = async () => {
       if ('reason' in error) {
         console.error('Error reason:', (error as MongoError).reason);
       }
+      // Log the full error object for debugging
+      console.error('Full error object:', JSON.stringify(error, null, 2));
     }
     
     // Exit process with failure
