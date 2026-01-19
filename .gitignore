@@ -13,6 +13,8 @@ node_modules/
 server/.env
 server/.env.production
 server/.env.*
+*.env
+*.env.*
 
 # Build outputs
 /dist
@@ -24,6 +26,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 server/logs/
+*.log
 
 # IDE and editor files
 .idea/
@@ -38,6 +41,46 @@ server/logs/
 # Production
 /build
 
+# Terraform secrets and state
+*.tfvars
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+terraform.tfvars
+terraform.tfstate
+terraform.tfstate.backup
+*.tfplan
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# AWS credentials
+.aws/
+*.pem
+*.key
+*.crt
+*.cert
+credentials
+config
+
+# Secrets and sensitive files
+secrets/
+*.secret
+*.private
+id_rsa
+id_rsa.pub
+*.p12
+*.pfx
+
+# Security reports (may contain sensitive info)
+security-reports/
+*.report
+
 # Misc
 .DS_Store
-*.pem
+*.bak
+*.tmp
+*.cache
