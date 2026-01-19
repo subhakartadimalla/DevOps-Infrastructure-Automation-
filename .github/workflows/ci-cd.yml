@@ -52,7 +52,7 @@ jobs:
               JWT_SECRET: test-secret
 
          - name: Upload build artifacts
-           uses: actions/upload-artifact@v4
+           uses: actions/upload-artifact@v6
            with:
               name: build-artifacts
               path: |
